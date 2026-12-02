@@ -61,8 +61,9 @@ tfoot td{font-weight:700;border-top:2px solid var(--ac)}
 <section id="harian">
 <div class="card">
 <label>Tanggal</label><input type="date" id="d">
-<div class="row"><div><label>Qris</label><input type="number" inputmode="numeric" id="qris" placeholder="0"></div>
-<div><label>OnlineFood</label><input type="number" inputmode="numeric" id="onl" placeholder="0"></div></div>
+<label>Qris</label><input type="number" inputmode="numeric" id="qris" placeholder="0">
+<div class="row"><div><label>Gofood</label><input type="number" inputmode="numeric" id="gofood" placeholder="0"></div>
+<div><label>Shopeefood</label><input type="number" inputmode="numeric" id="shopee" placeholder="0"></div></div>
 <label>Cash</label><input type="number" inputmode="numeric" id="cash" placeholder="0">
 <label>Modal (ditambahkan ke cash)</label><input type="number" inputmode="numeric" id="modal" placeholder="0">
 <div class="row"><div><label>Minus kasir (nama)</label><input id="mn" placeholder="mis. Tohir"></div>
@@ -87,18 +88,19 @@ tfoot td{font-weight:700;border-top:2px solid var(--ac)}
 var KEY="oktshop17-penjualan",data={};
 try{data=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){data={}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+Object.keys(data).forEach(function(k){var e=data[k];if(e.gofood===undefined){e.gofood=e.onl||0;e.shopee=0;delete e.onl}});
 var $=function(i){return document.getElementById(i)};
 var rp=function(n){return "Rp"+new Intl.NumberFormat("id-ID").format(Math.round(n))};
 function iso(dt){var m=dt.getMonth()+1,d=dt.getDate();return dt.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(d<10?"0":"")+d}
 var today=iso(new Date());
-if(!Object.keys(data).length){data[today]={qris:70000,onl:15000,cash:287500,modal:4000,mn:"Tohir",mv:10000};persist()}
-function calc(e){var tot=e.qris+e.onl+e.cash,cm=e.cash+e.modal;return{tot:tot,cm:cm,fin:cm-e.mv}}
+if(!Object.keys(data).length){data[today]={qris:70000,gofood:15000,shopee:0,cash:287500,modal:4000,mn:"Tohir",mv:10000};persist()}
+function calc(e){var tot=e.qris+e.gofood+e.shopee+e.cash,cm=e.cash+e.modal;return{tot:tot,cm:cm,fin:cm-e.mv}}
 function num(id){return Math.max(0,parseFloat($(id).value)||0)}
 function fmtD(s){return new Date(s+"T00:00:00").toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
 
 function fill(){
- var e=data[$("d").value]||{qris:"",onl:"",cash:"",modal:"",mn:"",mv:""};
- $("qris").value=e.qris;$("onl").value=e.onl;$("cash").value=e.cash;$("modal").value=e.modal;$("mn").value=e.mn;$("mv").value=e.mv;
+ var e=data[$("d").value]||{qris:"",gofood:"",shopee:"",cash:"",modal:"",mn:"",mv:""};
+ $("qris").value=e.qris;$("gofood").value=e.gofood;$("shopee").value=e.shopee;$("cash").value=e.cash;$("modal").value=e.modal;$("mn").value=e.mn;$("mv").value=e.mv;
  renderDay();
 }
 function renderDay(){
@@ -108,7 +110,8 @@ function renderDay(){
  box.innerHTML='<div class="mu" style="margin-bottom:6px">'+fmtD(k)+'</div>'+
  '<div class="line t"><span>Total Pemasukan</span><span>'+rp(c.tot)+'</span></div>'+
  '<div class="line"><span>Qris</span><span>'+rp(e.qris)+'</span></div>'+
- '<div class="line"><span>OnlineFood</span><span>'+rp(e.onl)+'</span></div>'+
+ '<div class="line"><span>Gofood</span><span>'+rp(e.gofood)+'</span></div>'+
+ '<div class="line"><span>Shopeefood</span><span>'+rp(e.shopee)+'</span></div>'+
  '<div class="line"><span>Cash</span><span>'+rp(e.cash)+'</span></div>'+
  '<div class="line"><span>Modal</span><span>+ '+rp(e.modal)+'</span></div>'+
  '<div class="line"><span>Cash + Modal</span><span>'+rp(c.cm)+'</span></div>'+
@@ -126,7 +129,8 @@ function showDetail(k){
  $("mb").innerHTML='<div class="mu" style="margin-bottom:6px">Detail · '+fmtD(k)+'</div>'+
  '<div class="line t"><span>Total Pemasukan</span><span>'+rp(c.tot)+'</span></div>'+
  '<div class="line"><span>Qris</span><span>'+rp(e.qris)+'</span></div>'+
- '<div class="line"><span>OnlineFood</span><span>'+rp(e.onl)+'</span></div>'+
+ '<div class="line"><span>Gofood</span><span>'+rp(e.gofood)+'</span></div>'+
+ '<div class="line"><span>Shopeefood</span><span>'+rp(e.shopee)+'</span></div>'+
  '<div class="line"><span>Cash</span><span>'+rp(e.cash)+'</span></div>'+
  '<div class="line"><span>Modal</span><span>+ '+rp(e.modal)+'</span></div>'+
  '<div class="line"><span>Cash + Modal</span><span>'+rp(c.cm)+'</span></div>'+
@@ -158,7 +162,7 @@ function renderMonth(){
 }
 $("save").onclick=function(){
  var k=$("d").value;if(!k)return;
- data[k]={qris:num("qris"),onl:num("onl"),cash:num("cash"),modal:num("modal"),mn:$("mn").value.trim(),mv:num("mv")};
+ data[k]={qris:num("qris"),gofood:num("gofood"),shopee:num("shopee"),cash:num("cash"),modal:num("modal"),mn:$("mn").value.trim(),mv:num("mv")};
  persist();renderDay();renderWeek();renderMonth();
 };
 $("masuk").onclick=function(){$("login").classList.add("hide");$("app").classList.remove("hide");window.scrollTo(0,0)};
