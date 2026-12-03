@@ -40,6 +40,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ac)}
 .dt{padding:5px 12px;border:1px solid var(--ac);color:var(--ac);background:transparent;border-radius:8px;font-size:.8rem;cursor:pointer}
 .mo{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
 #login.hide,.mo.hide{display:none}
+.kuning{background:#ffd43b;color:#000;padding:10px;border-radius:8px;margin-top:6px}
 .mo .box{background:var(--card);color:var(--tx);border:1px solid var(--ln);border-radius:14px;padding:16px;width:100%;max-width:420px;max-height:90vh;overflow:auto}
 </style>
 </head>
@@ -108,7 +109,6 @@ function renderDay(){
  if(!e){box.innerHTML='<div class="mu">Belum ada data untuk '+fmtD(k)+'.</div>';return}
  var c=calc(e);
  box.innerHTML='<div class="mu" style="margin-bottom:6px">'+fmtD(k)+'</div>'+
- '<div class="line t"><span>Total Pemasukan</span><span>'+rp(c.tot)+'</span></div>'+
  '<div class="line"><span>Qris</span><span>'+rp(e.qris)+'</span></div>'+
  '<div class="line"><span>Gofood</span><span>'+rp(e.gofood)+'</span></div>'+
  '<div class="line"><span>Shopeefood</span><span>'+rp(e.shopee)+'</span></div>'+
@@ -116,7 +116,8 @@ function renderDay(){
  '<div class="line"><span>Modal</span><span>+ '+rp(e.modal)+'</span></div>'+
  '<div class="line"><span>Cash + Modal</span><span>'+rp(c.cm)+'</span></div>'+
  '<div class="line"><span>(−) '+(e.mn||"Minus kasir")+'</span><span class="neg">− '+rp(e.mv)+'</span></div>'+
- '<div class="line t"><span>Jadi Cash</span><span class="pos">'+rp(c.fin)+'</span></div>'+
+ '<div class="line t pos"><span>Total Pemasukan</span><span>'+rp(c.tot)+'</span></div>'+
+ '<div class="line t kuning"><span>Total Cash</span><span>'+rp(c.fin)+'</span></div>'+
  '<button class="btn s" id="del" style="margin-top:10px">Hapus data hari ini</button>';
  $("del").onclick=function(){if(confirm("Hapus data tanggal ini?")){delete data[k];persist();fill();renderWeek();renderMonth()}};
 }
@@ -127,7 +128,6 @@ function weekRange(s){
 function showDetail(k){
  var e=data[k];if(!e)return;var c=calc(e);
  $("mb").innerHTML='<div class="mu" style="margin-bottom:6px">Detail · '+fmtD(k)+'</div>'+
- '<div class="line t"><span>Total Pemasukan</span><span>'+rp(c.tot)+'</span></div>'+
  '<div class="line"><span>Qris</span><span>'+rp(e.qris)+'</span></div>'+
  '<div class="line"><span>Gofood</span><span>'+rp(e.gofood)+'</span></div>'+
  '<div class="line"><span>Shopeefood</span><span>'+rp(e.shopee)+'</span></div>'+
@@ -135,7 +135,8 @@ function showDetail(k){
  '<div class="line"><span>Modal</span><span>+ '+rp(e.modal)+'</span></div>'+
  '<div class="line"><span>Cash + Modal</span><span>'+rp(c.cm)+'</span></div>'+
  '<div class="line"><span>(−) '+(e.mn||"Minus kasir")+'</span><span class="neg">− '+rp(e.mv)+'</span></div>'+
- '<div class="line t"><span>Jadi Cash</span><span class="pos">'+rp(c.fin)+'</span></div>'+
+ '<div class="line t pos"><span>Total Pemasukan</span><span>'+rp(c.tot)+'</span></div>'+
+ '<div class="line t kuning"><span>Total Cash</span><span>'+rp(c.fin)+'</span></div>'+
  '<button class="btn" id="tutup">Tutup</button>';
  $("md").classList.remove("hide");
  $("tutup").onclick=function(){$("md").classList.add("hide")};
