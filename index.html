@@ -53,6 +53,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ac)}
 </div>
 <main id="app" class="hide">
 <h1>Penjualan Cireng By Oktshop17</h1>
+<div id="st" class="mu" style="margin:-6px 0 12px"></div>
 <div class="tabs">
 <button data-t="harian" class="on">Harian</button>
 <button data-t="mingguan">Mingguan</button>
@@ -85,16 +86,32 @@ tfoot td{font-weight:700;border-top:2px solid var(--ac)}
 </section>
 </main>
 <div id="md" class="mo hide"><div class="box" id="mb"></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 var KEY="oktshop17-penjualan",data={};
 try{data=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){data={}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
 Object.keys(data).forEach(function(k){var e=data[k];if(e.gofood===undefined){e.gofood=e.onl||0;e.shopee=0;delete e.onl}});
+/* ===== ISI KONFIGURASI FIREBASE KAMU DI SINI ===== */
+var firebaseConfig={
+ apiKey:"ISI_API_KEY",
+ authDomain:"ISI_PROJECT_ID.firebaseapp.com",
+ projectId:"ISI_PROJECT_ID",
+ storageBucket:"ISI_PROJECT_ID.firebasestorage.app",
+ messagingSenderId:"ISI_SENDER_ID",
+ appId:"ISI_APP_ID"
+};
+/* ================================================= */
+var col=null,localData=JSON.parse(JSON.stringify(data));
+try{if(window.firebase&&firebaseConfig.apiKey.indexOf("ISI")!==0){firebase.initializeApp(firebaseConfig);col=firebase.firestore().collection("penjualan")}}catch(e){col=null}
+function setSt(t,bad){var s=document.getElementById("st");s.textContent=t;s.style.color=bad?"#d92d20":""}
+function fbErr(e){setSt("Gagal menyimpan ke Firebase: "+(e&&e.code||e),true)}
 var $=function(i){return document.getElementById(i)};
 var rp=function(n){return "Rp"+new Intl.NumberFormat("id-ID").format(Math.round(n))};
 function iso(dt){var m=dt.getMonth()+1,d=dt.getDate();return dt.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(d<10?"0":"")+d}
 var today=iso(new Date());
-if(!Object.keys(data).length){data[today]={qris:70000,gofood:15000,shopee:0,cash:287500,modal:4000,mn:"Tohir",mv:10000};persist()}
+if(!col&&!Object.keys(data).length){data[today]={qris:70000,gofood:15000,shopee:0,cash:287500,modal:4000,mn:"Tohir",mv:10000};persist()}
 function calc(e){var tot=e.qris+e.gofood+e.shopee+e.cash,cm=e.cash+e.modal;return{tot:tot,cm:cm,fin:cm-e.mv}}
 function num(id){return Math.max(0,parseFloat($(id).value)||0)}
 function fmtD(s){return new Date(s+"T00:00:00").toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
@@ -119,7 +136,7 @@ function renderDay(){
  '<div class="line t pos"><span>Total Pemasukan</span><span>'+rp(c.tot)+'</span></div>'+
  '<div class="line t kuning"><span>Total Cash</span><span>'+rp(c.fin)+'</span></div>'+
  '<button class="btn s" id="del" style="margin-top:10px">Hapus data hari ini</button>';
- $("del").onclick=function(){if(confirm("Hapus data tanggal ini?")){delete data[k];persist();fill();renderWeek();renderMonth()}};
+ $("del").onclick=function(){if(confirm("Hapus data tanggal ini?")){delete data[k];if(col)col.doc(k).delete().catch(fbErr);persist();fill();renderWeek();renderMonth()}};
 }
 function weekRange(s){
  var d=new Date(s+"T00:00:00"),dow=(d.getDay()+6)%7,a=new Date(d);a.setDate(d.getDate()-dow);
@@ -148,7 +165,7 @@ function renderWeek(){
   var nm=new Date(k+"T00:00:00").toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"short"});
   h+='<tr><td>'+nm+'</td><td>'+(e?rp(t):'<span class="mu">–</span>')+'</td><td>'+(e?'<button class="dt" data-k="'+k+'">Detail</button>':'')+'</td></tr>'});
  var f=function(s){return new Date(s+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short"})};
- $("wk").innerHTML='<div class="mu">Minggu '+f(r[0])+' – '+f(r[6])+'</div><div class="mu" style="margin-top:8px">Total Pendapatan</div><div class="big">'+rp(sum)+'</div><div class="mu">'+n+' hari ada data</div><div class="scroll" style="margin-top:10px"><table><thead><tr><th>Hari</th><th>Pendapatan</th><th></th></tr></thead><tbody>'+h+'</tbody><tfoot><tr><td>Total 1 Minggu</td><td>'+rp(sum)+'</td><td></td></tr></tfoot></table></div>';
+ $("wk").innerHTML='<div class="mu">Minggu '+f(r[0])+' – '+f(r[6])+'</div><div class="mu" style="margin-top:8px">Total Pendapatan</div><div class="big">'+rp(sum)+'</div><div class="mu">'+n+' hari ada data</div><div class="scroll" style="margin-top:10px"><table><thead><tr><th>Hari</th><th>Pendapatan</th><th></th></tr></thead><tbody>'+h+'</tbody><tfoot><tr><td>Total Minggu</td><td>'+rp(sum)+'</td><td></td></tr></tfoot></table></div>';
  document.querySelectorAll(".dt").forEach(function(b){b.onclick=function(){showDetail(b.dataset.k)}});
 }
 function renderMonth(){
@@ -159,11 +176,12 @@ function renderMonth(){
   var nm=new Date(k+"T00:00:00").toLocaleDateString("id-ID",{weekday:"short",day:"numeric"});
   h+='<tr><td>'+nm+'</td><td>'+(e?rp(t):'<span class="mu">–</span>')+'</td></tr>';
  }
- $("tb").innerHTML='<table><thead><tr><th>Tanggal</th><th>Total Pendapatan</th></tr></thead><tbody>'+h+'</tbody><tfoot><tr><td>Total 1 Bulan</td><td>'+rp(sum)+'</td></tr></tfoot></table>';
+ $("tb").innerHTML='<table><thead><tr><th>Tanggal</th><th>Total Pendapatan</th></tr></thead><tbody>'+h+'</tbody><tfoot><tr><td>Total Bulan</td><td>'+rp(sum)+'</td></tr></tfoot></table>';
 }
 $("save").onclick=function(){
  var k=$("d").value;if(!k)return;
  data[k]={qris:num("qris"),gofood:num("gofood"),shopee:num("shopee"),cash:num("cash"),modal:num("modal"),mn:$("mn").value.trim(),mv:num("mv")};
+ if(col)col.doc(k).set(data[k]).catch(fbErr);
  persist();renderDay();renderWeek();renderMonth();
 };
 $("masuk").onclick=function(){$("login").classList.add("hide");$("app").classList.remove("hide");window.scrollTo(0,0)};
@@ -174,6 +192,18 @@ document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function
 }});
 $("d").value=today;$("wd").value=today;$("mo").value=today.slice(0,7);
 fill();renderWeek();renderMonth();
+if(col){
+ setSt("Menyambungkan ke Firebase...");
+ var first=true;
+ col.onSnapshot(function(s){
+  if(first&&s.empty&&!s.metadata.fromCache){Object.keys(localData).forEach(function(k){col.doc(k).set(localData[k]).catch(fbErr)})}
+  var d={};s.forEach(function(x){d[x.id]=x.data()});
+  data=d;persist();
+  if(first){fill()}else{renderDay()}
+  renderWeek();renderMonth();first=false;
+  setSt("Tersambung ke Firebase: data tersimpan di cloud");
+ },function(e){setSt("Gagal tersambung ke Firebase ("+(e&&e.code||e)+"). Cek Rules Firestore.",true)});
+}else{setSt("Mode lokal: Firebase belum diisi, data hanya di browser ini",true)}
 </script>
 </body>
 </html>
