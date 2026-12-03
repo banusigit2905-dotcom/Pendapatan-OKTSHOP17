@@ -95,12 +95,12 @@ function persist(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
 Object.keys(data).forEach(function(k){var e=data[k];if(e.gofood===undefined){e.gofood=e.onl||0;e.shopee=0;delete e.onl}});
 /* ===== ISI KONFIGURASI FIREBASE KAMU DI SINI ===== */
 var firebaseConfig={
- apiKey:"ISI_API_KEY",
- authDomain:"ISI_PROJECT_ID.firebaseapp.com",
- projectId:"ISI_PROJECT_ID",
- storageBucket:"ISI_PROJECT_ID.firebasestorage.app",
- messagingSenderId:"ISI_SENDER_ID",
- appId:"ISI_APP_ID"
+ apiKey: "AIzaSyC97ctgMootG6W1ZSPXJSAWwaZcOq6XfMA",
+  authDomain: "laporan-2026-95709.firebaseapp.com",
+  projectId: "laporan-2026-95709",
+  storageBucket: "laporan-2026-95709.firebasestorage.app",
+  messagingSenderId: "314430856150",
+  appId: "1:314430856150:web:ec11b420f852d775c4e277"
 };
 /* ================================================= */
 var col=null,localData=JSON.parse(JSON.stringify(data));
