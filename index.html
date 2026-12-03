@@ -148,7 +148,7 @@ function renderWeek(){
   var nm=new Date(k+"T00:00:00").toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"short"});
   h+='<tr><td>'+nm+'</td><td>'+(e?rp(t):'<span class="mu">–</span>')+'</td><td>'+(e?'<button class="dt" data-k="'+k+'">Detail</button>':'')+'</td></tr>'});
  var f=function(s){return new Date(s+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short"})};
- $("wk").innerHTML='<div class="mu">Minggu '+f(r[0])+' – '+f(r[6])+'</div><div class="mu" style="margin-top:8px">Total Pendapatan</div><div class="big">'+rp(sum)+'</div><div class="mu">'+n+' hari ada data</div><div class="scroll" style="margin-top:10px"><table><thead><tr><th>Hari</th><th>Pendapatan</th><th></th></tr></thead><tbody>'+h+'</tbody></table></div>';
+ $("wk").innerHTML='<div class="mu">Minggu '+f(r[0])+' – '+f(r[6])+'</div><div class="mu" style="margin-top:8px">Total Pendapatan</div><div class="big">'+rp(sum)+'</div><div class="mu">'+n+' hari ada data</div><div class="scroll" style="margin-top:10px"><table><thead><tr><th>Hari</th><th>Pendapatan</th><th></th></tr></thead><tbody>'+h+'</tbody><tfoot><tr><td>Total 1 Minggu</td><td>'+rp(sum)+'</td><td></td></tr></tfoot></table></div>';
  document.querySelectorAll(".dt").forEach(function(b){b.onclick=function(){showDetail(b.dataset.k)}});
 }
 function renderMonth(){
@@ -159,7 +159,7 @@ function renderMonth(){
   var nm=new Date(k+"T00:00:00").toLocaleDateString("id-ID",{weekday:"short",day:"numeric"});
   h+='<tr><td>'+nm+'</td><td>'+(e?rp(t):'<span class="mu">–</span>')+'</td></tr>';
  }
- $("tb").innerHTML='<table><thead><tr><th>Tanggal</th><th>Total Pendapatan</th></tr></thead><tbody>'+h+'</tbody><tfoot><tr><td>Total Bulan</td><td>'+rp(sum)+'</td></tr></tfoot></table>';
+ $("tb").innerHTML='<table><thead><tr><th>Tanggal</th><th>Total Pendapatan</th></tr></thead><tbody>'+h+'</tbody><tfoot><tr><td>Total 1 Bulan</td><td>'+rp(sum)+'</td></tr></tfoot></table>';
 }
 $("save").onclick=function(){
  var k=$("d").value;if(!k)return;
