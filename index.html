@@ -37,10 +37,15 @@ tfoot td{font-weight:700;border-top:2px solid var(--ac)}
 #login h2{margin:12px 0 4px;font-size:1.4rem;color:var(--ac)}
 #login p{margin:0 0 28px;color:var(--mu)}
 #login .btn{max-width:320px;margin:0;padding:14px;font-size:1.1rem;font-weight:700}
-.dt{padding:5px 12px;border:1px solid var(--ac);color:var(--ac);background:transparent;border-radius:8px;font-size:.8rem;cursor:pointer}
+.dt,.kl{padding:5px 12px;border:1px solid var(--ac);color:var(--ac);background:transparent;border-radius:8px;font-size:.8rem;cursor:pointer}
 .mo{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
 #login.hide,.mo.hide{display:none}
 .kuning{background:#ffd43b;color:#000;padding:10px;border-radius:8px;margin-top:6px}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 14px}
+.hd h1{margin:0;min-width:0}
+.hd .kl{flex:none}
+.cq{font-size:1.2rem;font-weight:800;color:var(--ac);margin:8px 0 6px}
+.btn.no{background:#fff;color:var(--ac);border:2px solid var(--ac)}
 .mo .box{background:var(--card);color:var(--tx);border:1px solid var(--ln);border-radius:14px;padding:16px;width:100%;max-width:420px;max-height:90vh;overflow:auto}
 </style>
 </head>
@@ -52,7 +57,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ac)}
 <button class="btn" id="masuk">Masuk</button>
 </div>
 <main id="app" class="hide">
-<h1>Penjualan Cireng By Oktshop17</h1>
+<div class="hd"><h1>Penjualan Cireng By Oktshop17</h1><button class="kl" id="keluar">Keluar</button></div>
 <div id="st" class="mu" style="margin:-6px 0 12px"></div>
 <div class="tabs">
 <button data-t="harian" class="on">Harian</button>
@@ -77,15 +82,16 @@ tfoot td{font-weight:700;border-top:2px solid var(--ac)}
 
 <section id="mingguan" class="hide">
 <div class="card"><label>Pilih tanggal dalam minggu</label><input type="date" id="wd"></div>
-<div class="card" id="wk"></div>
+<div class="card"><div id="wk"></div><button class="btn" id="dlw">Download Pendapatan Mingguan</button></div>
 </section>
 
 <section id="bulanan" class="hide">
 <div class="card"><label>Bulan</label><input type="month" id="mo"></div>
-<div class="card"><div class="scroll" id="tb"></div></div>
+<div class="card"><div class="scroll" id="tb"></div><button class="btn" id="dlm">Download Pendapatan Bulanan</button></div>
 </section>
 </main>
 <div id="md" class="mo hide"><div class="box" id="mb"></div></div>
+<div id="cf" class="mo hide"><div class="box" style="text-align:center"><div class="cq" id="cq">APAKAH YAKIN?</div><div class="row"><button class="btn no" id="cno">NO</button><button class="btn" id="cyes">YES</button></div></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
@@ -136,7 +142,7 @@ function renderDay(){
  '<div class="line t pos"><span>Total Pemasukan</span><span>'+rp(c.tot)+'</span></div>'+
  '<div class="line t kuning"><span>Total Cash</span><span>'+rp(c.fin)+'</span></div>'+
  '<button class="btn s" id="del" style="margin-top:10px">Hapus data hari ini</button>';
- $("del").onclick=function(){if(confirm("Hapus data tanggal ini?")){delete data[k];if(col)col.doc(k).delete().catch(fbErr);persist();fill();renderWeek();renderMonth()}};
+ $("del").onclick=function(){ask("APAKAH YAKIN DI HAPUS?",function(){delete data[k];if(col)col.doc(k).delete().catch(fbErr);persist();fill();renderWeek();renderMonth()})};
 }
 function weekRange(s){
  var d=new Date(s+"T00:00:00"),dow=(d.getDay()+6)%7,a=new Date(d);a.setDate(d.getDate()-dow);
@@ -178,13 +184,74 @@ function renderMonth(){
  }
  $("tb").innerHTML='<table><thead><tr><th>Tanggal</th><th>Total Pendapatan</th></tr></thead><tbody>'+h+'</tbody><tfoot><tr><td>Total Bulan</td><td>'+rp(sum)+'</td></tr></tfoot></table>';
 }
-$("save").onclick=function(){
+var AC=null;
+function beep(){try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=AC||new C();if(AC.state==="suspended")AC.resume();var t=AC.currentTime;[[880,0],[1175,.13]].forEach(function(n){var o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=n[0];g.gain.setValueAtTime(.0001,t+n[1]);g.gain.exponentialRampToValueAtTime(.25,t+n[1]+.02);g.gain.exponentialRampToValueAtTime(.0001,t+n[1]+.2);o.connect(g);g.connect(AC.destination);o.start(t+n[1]);o.stop(t+n[1]+.22)})}catch(e){}}
+function ask(msg,yes){beep();$("cq").textContent=msg;$("cf").classList.remove("hide");$("cyes").onclick=function(){$("cf").classList.add("hide");yes()};$("cno").onclick=function(){$("cf").classList.add("hide")}}
+$("cf").onclick=function(ev){if(ev.target===this)this.classList.add("hide")};
+$("save").onclick=function(){if(!$("d").value)return;ask("APAKAH YAKIN DI SIMPAN?",doSave)};
+function doSave(){
  var k=$("d").value;if(!k)return;
  data[k]={qris:num("qris"),gofood:num("gofood"),shopee:num("shopee"),cash:num("cash"),modal:num("modal"),mn:$("mn").value.trim(),mv:num("mv")};
  if(col)col.doc(k).set(data[k]).catch(fbErr);
  persist();renderDay();renderWeek();renderMonth();
-};
+}
 $("masuk").onclick=function(){$("login").classList.add("hide");$("app").classList.remove("hide");window.scrollTo(0,0)};
+function pdfMake(title,sub,head,rows,totLabel,totVal,fname){
+ var W=595,H=842,M=40,cw=W-2*M,c1=cw*0.58,rh=20,top=100,c=[],y;
+ function esc(t){return String(t).replace(/[\u2013\u2212]/g,"-").replace(/[^\x20-\x7e]/g,"?").replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)")}
+ function tw(t,b,z){var w=0;for(var i=0;i<t.length;i++){var h=t.charAt(i);w+=(h>="0"&&h<="9")?556:h==="."?278:h===" "?278:h==="R"?722:h==="p"?(b?611:556):h==="-"?333:556}return w*z/1000}
+ function fill(x,yy,w,h,r,g,b){c.push(r+" "+g+" "+b+" rg "+x+" "+(H-yy-h)+" "+w+" "+h+" re f")}
+ function line(x1,yy,x2){c.push("0.79 0.86 0.98 RG 0.6 w "+x1+" "+(H-yy)+" m "+x2+" "+(H-yy)+" l S")}
+ function txt(t,x,yy,z,b,r,g,bl){c.push(r+" "+g+" "+bl+" rg BT /"+(b?"F2":"F1")+" "+z+" Tf "+x+" "+(H-yy)+" Td ("+esc(t)+") Tj ET")}
+ function amt(t,yy,b,col){var x=W-M-10-tw(esc(t),b,11);txt(t,x,yy,11,b,col[0],col[1],col[2])}
+ txt("Penjualan Cireng By Oktshop17",M,48,10,1,.35,.35,.35);
+ txt(title,M,72,18,1,.11,.43,.91);
+ txt(sub,M,90-4,10,0,.2,.2,.2);
+ y=top;
+ fill(M,y,cw,rh+2,.11,.43,.91);
+ txt(head[0],M+10,y+15,11,1,1,1,1);
+ var hx=W-M-10-tw(head[1],1,11);txt(head[1],hx,y+15,11,1,1,1,1);
+ y+=rh+2;
+ rows.forEach(function(r){
+  line(M,y+rh,W-M);
+  txt(r[0],M+10,y+14,11,0,0,0,0);
+  amt(r[1],y+14,0,[0,0,0]);
+  y+=rh;
+ });
+ fill(M,y+2,cw,rh+2,1,.83,.23);
+ txt(totLabel,M+10,y+17,11,1,0,0,0);
+ amt(totVal,y+17,1,[0,0,0]);
+ var d=new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+ txt("Dicetak: "+d,M,H-30,8,0,.4,.4,.4);
+ var st=c.join("\n"),o=[];
+ o[1]="<< /Type /Catalog /Pages 2 0 R >>";
+ o[2]="<< /Type /Pages /Kids [3 0 R] /Count 1 >>";
+ o[3]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W+" "+H+"] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>";
+ o[4]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+ o[5]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+ o[6]="<< /Length "+st.length+" >>\nstream\n"+st+"\nendstream";
+ var out="%PDF-1.4\n",off=[];
+ for(var i=1;i<=6;i++){off[i]=out.length;out+=i+" 0 obj\n"+o[i]+"\nendobj\n"}
+ var xr=out.length;out+="xref\n0 7\n0000000000 65535 f \n";
+ for(i=1;i<=6;i++){out+=("0000000000"+off[i]).slice(-10)+" 00000 n \n"}
+ out+="trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF";
+ var u=new Uint8Array(out.length);for(i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;
+ var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([u],{type:"application/pdf"}));a.download=fname;
+ document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
+}
+$("dlw").onclick=function(){
+ var r=weekRange($("wd").value),sum=0,rows=r.map(function(k){var e=data[k],t=e?calc(e).tot:0;sum+=t;return[new Date(k+"T00:00:00").toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"short"}),e?rp(t):"-"]});
+ var f=function(x){return new Date(x+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short"})};
+ pdfMake("Pendapatan Mingguan","Minggu "+f(r[0])+" - "+f(r[6])+" "+r[6].slice(0,4),["Hari","Pendapatan"],rows,"Total Minggu",rp(sum),"Pendapatan-Mingguan-"+r[0]+"_"+r[6]+".pdf");
+};
+$("dlm").onclick=function(){
+ var m=$("mo").value;if(!m)return;
+ var y=+m.slice(0,4),mm=+m.slice(5),days=new Date(y,mm,0).getDate(),sum=0,rows=[];
+ for(var i=1;i<=days;i++){var k=m+"-"+(i<10?"0":"")+i,e=data[k],t=e?calc(e).tot:0;sum+=t;rows.push([new Date(k+"T00:00:00").toLocaleDateString("id-ID",{weekday:"short",day:"numeric",month:"short"}),e?rp(t):"-"])}
+ var bn=new Date(y,mm-1,1).toLocaleDateString("id-ID",{month:"long",year:"numeric"});
+ pdfMake("Pendapatan Bulanan",bn,["Tanggal","Total Pendapatan"],rows,"Total Bulan",rp(sum),"Pendapatan-Bulanan-"+m+".pdf");
+};
+$("keluar").onclick=function(){ask("YAKIN KELUAR?",function(){$("app").classList.add("hide");$("login").classList.remove("hide");window.scrollTo(0,0)})};
 $("d").onchange=fill;$("wd").onchange=renderWeek;$("mo").onchange=renderMonth;
 document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){
  document.querySelectorAll(".tabs button").forEach(function(x){x.classList.toggle("on",x===b)});
